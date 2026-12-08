@@ -128,3 +128,72 @@ Untuk menyambungkan ke MikroTik asli:
 - [ ] **CRUD Akun & Durasi:** Tambah, detail, ubah, perpanjang masa berlaku (+1j / +24j), nonaktifkan, dan hapus akun berfungsi tanpa error.
 - [ ] **Captive Portal:** Login akun aktif masuk ke `/portal/status`; akun nonaktif atau kedaluwarsa ditolak dengan pesan jelas; tombol putuskan koneksi mengembalikan ke `/portal`.
 - [ ] **Responsif Mobile:** Sidebar admin berubah menjadi drawer pada layar kecil dan tabel bisa digulir horizontal dengan rapi.
+
+---
+
+## 8. Antarmuka Pengguna (UI) — Profil & Foto Profil
+
+### 8.1 Halaman Profil (`/profile`)
+
+Halaman profil tersedia untuk semua user yang sudah login (`middleware: auth`) dan terdiri dari:
+
+| Seksi | Fungsi |
+|-------|--------|
+| **Foto Profil** | Unggah, lihat, dan hapus foto profil staf. Default menggunakan logo `Nadi bayang.png` jika belum ada foto. |
+| **Informasi Profil** | Perbarui nama dan email (melalui `update-profile-information-form`). |
+| **Keamanan / Kata Sandi** | Ubah kata sandi (melalui `update-password-form`). |
+| **Hapus Akun** | Nonaktifkan akun sendiri dengan verifikasi kata sandi saat ini (melalui `delete-user-form`). |
+
+### 8.2 Upload Foto Profil
+
+- File foto disimpan di `storage/app/public/profile-photos` dan diakses via symlink `public/storage`.
+- Validasi: wajib berupa gambar, ekstensi `jpeg/png/jpg/gif/webp`, maksimal 2MB.
+- Saat upload foto baru, foto lama akan dihapus otomatis dari storage.
+- Tombol **Hapus foto** mengembalikan ke default logo Nadi Bayang.
+
+### 8.3 Preview Foto Profil (Modal)
+
+Klik foto profil (di halaman profil atau avatar di sidebar admin) akan membuka modal overlay dengan:
+- Backdrop blur gelap (`bg-black/60 backdrop-blur-sm`).
+- Foto ditampilkan dalam ukuran maksimal (`max-w-full max-h-[60vh]`) dengan `object-contain` agar tidak terpotong.
+- Tombol **Tutup** untuk menutup modal.
+- Mendukung `x-transition` untuk halus saat buka/tutup.
+
+### 8.4 Logo Nadi Bayang Adaptif (Light / Dark Mode)
+
+Komponen `<x-nadi.brand />` (digunakan di sidebar admin, halaman auth, dan captive portal) menggunakan logo `Nadi bayang.png` dengan perilaku:
+
+| Mode | Wadah Container | Logo |
+|------|-----------------|------|
+| **Light** | `bg-nadi-bone/80 border-slate-900/10` (terang) | Logo tanpa efek tambahan |
+| **Dark** | `bg-white/5 border-white/10` (gelap) | `drop-shadow(0 0 10px rgba(184,255,60,0.5))` agar tetap terang & kontras |
+
+Transisi warna wadah dan glow logo terjadi secara instan saat toggle Mode Gelap ↔ Mode Siang, dan menghormati `prefers-reduced-motion: reduce`.
+
+### 8.5 Avatar di Sidebar Admin
+
+Avatar di footer sidebar admin (`app.blade.php`) menampilkan:
+- Foto profil user jika `profile_photo_path` tersedia (`asset('storage/...')`).
+- Inisial nama (huruf besar 2 karakter) sebagai fallback.
+- Lingkaran kecil berwarna `nadi-acid` di sudut kanan bawah sebagai indikator online/aktif.
+- Klik avatar membuka modal preview foto profil yang sama.
+
+### 8.6 Rute & Controller Terkait
+
+| Rute | Metode | Nama Route | Controller |
+|------|--------|------------|------------|
+| `/profile` | GET | `profile.edit` | `ProfileController@edit` |
+| `/profile` | PATCH | `profile.update` | `ProfileController@update` |
+| `/profile/photo` | POST | `profile.photo` | `ProfileController@uploadPhoto` |
+| `/profile/photo` | DELETE | `profile.photo.delete` | `ProfileController@deletePhoto` |
+| `/profile` | DELETE | `profile.destroy` | `ProfileController@destroy` |
+
+### 8.7 Migrasi Database
+
+```php
+// database/migrations/2026_12_08_000000_add_profile_photo_path_to_users_table.php
+$table->string('profile_photo_path')->nullable()->after('email');
+```
+
+Model `User` ditambahkan dengan `profile_photo_path` di `$fillable` dan helper `profilePhotoUrl()` yang mengembalikan URL foto atau fallback ke logo Nadi Bayang.
+

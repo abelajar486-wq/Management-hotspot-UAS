@@ -1,18 +1,13 @@
 @props(['subtitle' => 'Smart Hotspot System'])
 
 <div {{ $attributes->class(['inline-flex items-center gap-3']) }}>
-    <div class="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-900/15 bg-nadi-ink text-nadi-acid shadow-lg dark:border-nadi-acid/40 dark:bg-nadi-panel">
+    <div class="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border p-1 nb-logo-container">
         <img
-            src="{{ asset('images/animals/kelelawar.png') }}"
+            src="{{ asset('images/Nadi bayang.png') }}"
             alt="Nadi Bayang"
-            class="hidden h-7 w-7 object-contain dark:block"
+            class="h-9 w-9 sm:h-10 sm:w-10 object-contain nb-logo-img"
         >
-        <img
-            src="{{ asset('images/animals/elang.png') }}"
-            alt="Nadi Bayang"
-            class="block h-8 w-8 object-contain dark:hidden"
-        >
-        <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-nadi-ink bg-nadi-acid"></span>
+        <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-nadi-ink bg-nadi-acid dark:border-nadi-acid dark:bg-nadi-acid"></span>
     </div>
     <div class="leading-tight">
         <div class="font-display text-xl uppercase tracking-[0.08em] text-slate-900 dark:text-nadi-bone">

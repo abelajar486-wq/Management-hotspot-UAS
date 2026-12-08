@@ -10,6 +10,9 @@
 
 <title>{{ $title ? $title.' — Nadi Bayang' : config('app.name', 'Nadi Bayang') }}</title>
 
+<link rel="icon" href="{{ asset('images/Nadi bayang.png') }}" type="image/png">
+<link rel="apple-touch-icon" href="{{ asset('images/Nadi bayang.png') }}">
+
 <script>
     (function () {
         var key = 'nadi-bayang-theme';

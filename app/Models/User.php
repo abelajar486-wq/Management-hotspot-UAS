@@ -11,7 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'profile_photo_path'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -39,5 +39,14 @@ class User extends Authenticatable
     public function canAccessAdminPanel(): bool
     {
         return $this->hasAnyRole(['administrator', 'operator', 'auditor']);
+    }
+
+    public function profilePhotoUrl(): string
+    {
+        if ($this->profile_photo_path) {
+            return asset('storage/' . $this->profile_photo_path);
+        }
+
+        return asset('images/Nadi bayang.png');
     }
 }

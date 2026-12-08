@@ -3,7 +3,7 @@
     <head>
         <x-nadi.head-assets :title="$title ?? 'Panel Administrator'" />
     </head>
-    <body class="min-h-screen font-sans antialiased selection:bg-nadi-acid selection:text-nadi-ink" x-data="{ sidebarOpen: false }">
+    <body class="min-h-screen font-sans antialiased selection:bg-nadi-acid selection:text-nadi-ink" x-data="{ sidebarOpen: false, photoModalOpen: false }">
         <x-nadi.animal-stage />
 
         <div class="relative z-10 flex min-h-screen">
@@ -124,8 +124,17 @@
                 {{-- Footer user info --}}
                 <div class="mt-4 border-t border-slate-900/10 pt-4 dark:border-white/10">
                     <div class="flex items-center gap-3 px-2">
-                        <div class="nb-avatar">
-                            {{ strtoupper(substr(Auth::user()->name ?? 'NB', 0, 2)) }}
+                        <div class="nb-avatar relative group cursor-pointer" @click="photoModalOpen = true" role="button" tabindex="0" aria-label="Lihat foto profil">
+                            @if (Auth::user()->profile_photo_path)
+                                <img
+                                    src="{{ asset('storage/' . Auth::user()->profile_photo_path) }}"
+                                    alt="Foto Profil"
+                                    class="h-9 w-9 rounded-full object-cover"
+                                >
+                            @else
+                                {{ strtoupper(substr(Auth::user()->name ?? 'NB', 0, 2)) }}
+                            @endif
+                            <div class="absolute -bottom-1 -right-1 h-3 w-3 rounded-full border-2 border-nadi-bone bg-nadi-acid"></div>
                         </div>
                         <div class="min-w-0 flex-1">
                             <div class="truncate text-sm font-semibold text-slate-900 dark:text-nadi-bone">
