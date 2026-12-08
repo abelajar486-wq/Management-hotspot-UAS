@@ -1,0 +1,447 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   Nadi Bayang — theme tokens
+   ========================================================================== */
+
+@layer base {
+    :root {
+        color-scheme: light;
+        --nb-ring: 184 255 60;
+    }
+
+    .dark {
+        color-scheme: dark;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply bg-nadi-bone font-sans text-slate-800 antialiased;
+        background-image:
+            radial-gradient(70% 50% at 8% 0%, rgba(244, 181, 63, 0.14) 0%, transparent 60%),
+            radial-gradient(55% 45% at 95% 4%, rgba(184, 255, 60, 0.12) 0%, transparent 55%);
+        background-attachment: fixed;
+    }
+
+    .dark body {
+        @apply bg-nadi-ink text-nadi-bone;
+        background-image:
+            radial-gradient(60% 45% at 8% 0%, rgba(184, 255, 60, 0.09) 0%, transparent 60%),
+            radial-gradient(55% 45% at 95% 4%, rgba(255, 61, 129, 0.1) 0%, transparent 55%),
+            radial-gradient(70% 60% at 50% 100%, rgba(56, 232, 255, 0.06) 0%, transparent 60%);
+    }
+
+    ::selection {
+        @apply bg-nadi-acid text-nadi-ink;
+    }
+
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+    }
+
+    *::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+
+    *::-webkit-scrollbar-thumb {
+        border-radius: 9999px;
+        background: rgba(148, 163, 184, 0.45);
+        border: 2px solid transparent;
+        background-clip: padding-box;
+    }
+}
+
+/* ==========================================================================
+   Components
+   ========================================================================== */
+
+@layer components {
+    .nb-kicker {
+        @apply inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-slate-500 dark:text-nadi-fog;
+    }
+
+    .nb-kicker::before {
+        content: '';
+        @apply inline-block h-1.5 w-1.5 rounded-full bg-nadi-moss dark:bg-nadi-acid;
+        box-shadow: 0 0 12px rgba(184, 255, 60, 0.8);
+    }
+
+    .nb-heading {
+        @apply font-display text-3xl uppercase leading-none tracking-[0.02em] text-slate-900 sm:text-4xl dark:text-nadi-bone;
+    }
+
+    .nb-panel {
+        @apply relative overflow-hidden rounded-2xl border border-slate-900/10 bg-white/80 shadow-panel backdrop-blur-sm dark:border-white/10 dark:bg-white/[0.035];
+    }
+
+    .nb-panel--solid {
+        @apply bg-white dark:bg-nadi-panel;
+    }
+
+    .nb-panel--accent::after {
+        content: '';
+        @apply pointer-events-none absolute -right-16 -top-20 h-44 w-44 rounded-full;
+        background: radial-gradient(circle, rgba(184, 255, 60, 0.18) 0%, transparent 70%);
+    }
+
+    .nb-tag {
+        @apply inline-flex items-center gap-1.5 rounded-full border border-slate-900/10 bg-white/70 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-nadi-fog;
+    }
+
+    .nb-badge {
+        @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em];
+    }
+
+    .nb-badge--acid {
+        @apply bg-nadi-acid/15 text-nadi-moss dark:bg-nadi-acid/10 dark:text-nadi-acid;
+    }
+
+    .nb-badge--spark {
+        @apply bg-nadi-spark/10 text-rose-600 dark:text-nadi-spark;
+    }
+
+    .nb-badge--sky {
+        @apply bg-sky-500/10 text-sky-700 dark:text-nadi-sky;
+    }
+
+    .nb-badge--amber {
+        @apply bg-amber-500/10 text-amber-700 dark:text-nadi-amber;
+    }
+
+    .nb-badge--muted {
+        @apply bg-slate-500/10 text-slate-600 dark:bg-white/5 dark:text-nadi-fog;
+    }
+
+    .nb-dot {
+        @apply inline-block h-1.5 w-1.5 rounded-full;
+    }
+
+    .nb-btn {
+        @apply inline-flex select-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-nadi-acid focus-visible:ring-offset-2 focus-visible:ring-offset-nadi-bone disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-nadi-ink;
+    }
+
+    .nb-btn--primary {
+        @apply bg-nadi-ink text-nadi-bone shadow-lg shadow-nadi-ink/20 hover:-translate-y-0.5 hover:bg-slate-800 dark:bg-nadi-acid dark:text-nadi-ink dark:hover:bg-lime-200;
+    }
+
+    .nb-btn--ghost {
+        @apply border border-slate-900/15 bg-white/60 text-slate-700 hover:border-slate-900/30 hover:bg-white dark:border-white/15 dark:bg-white/5 dark:text-nadi-bone dark:hover:border-white/30 dark:hover:bg-white/10;
+    }
+
+    .nb-btn--soft {
+        @apply bg-slate-900/5 text-slate-700 hover:bg-slate-900/10 dark:bg-white/5 dark:text-nadi-bone dark:hover:bg-white/10;
+    }
+
+    .nb-btn--danger {
+        @apply bg-rose-600 text-white hover:bg-rose-500 dark:bg-nadi-spark dark:text-nadi-ink dark:hover:bg-rose-400;
+    }
+
+    .nb-btn--sm {
+        @apply rounded-lg px-3 py-1.5 text-xs;
+    }
+
+    .nb-icon-btn {
+        @apply inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-900/10 bg-white/70 text-slate-600 transition hover:border-slate-900/25 hover:text-slate-900 dark:border-white/10 dark:bg-white/5 dark:text-nadi-fog dark:hover:border-white/25 dark:hover:text-nadi-bone;
+    }
+
+    .nb-label {
+        @apply mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-nadi-fog;
+    }
+
+    .nb-input {
+        @apply w-full rounded-xl border border-slate-900/15 bg-white/85 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-nadi-moss focus:outline-none focus:ring-2 focus:ring-nadi-acid/40 dark:border-white/10 dark:bg-nadi-ink/60 dark:text-nadi-bone dark:placeholder:text-nadi-fog/60 dark:focus:border-nadi-acid/60 dark:focus:ring-nadi-acid/20;
+    }
+
+    .nb-select {
+        @apply nb-input appearance-none pr-9;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2394a3b8'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z' clip-rule='evenodd'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.75rem center;
+        background-size: 1rem;
+    }
+
+    .nb-table {
+        @apply w-full min-w-full border-separate border-spacing-0 text-left text-sm;
+    }
+
+    .nb-table thead th {
+        @apply sticky top-0 z-10 whitespace-nowrap border-b border-slate-900/10 bg-white/90 px-3 py-3 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 backdrop-blur dark:border-white/10 dark:bg-nadi-panel/95 dark:text-nadi-fog;
+    }
+
+    .nb-table tbody td {
+        @apply border-b border-slate-900/5 px-3 py-3 align-middle text-slate-700 dark:border-white/5 dark:text-nadi-bone/85;
+    }
+
+    .nb-table tbody tr {
+        @apply transition hover:bg-slate-900/[0.03] dark:hover:bg-white/[0.04];
+    }
+
+    .nb-sidebar-link {
+        @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-900/5 hover:text-slate-900 dark:text-nadi-fog dark:hover:bg-white/5 dark:hover:text-nadi-bone;
+    }
+
+    .nb-sidebar-link--active {
+        @apply bg-nadi-ink text-nadi-bone shadow-lg shadow-nadi-ink/20 dark:bg-nadi-acid dark:text-nadi-ink dark:shadow-glow-acid;
+    }
+
+    .nb-alert {
+        @apply flex items-start gap-3 rounded-xl border px-4 py-3 text-sm;
+    }
+
+    .nb-alert--success {
+        @apply border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200;
+    }
+
+    .nb-alert--error {
+        @apply border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-200;
+    }
+
+    .nb-alert--warning {
+        @apply border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-100;
+    }
+
+    .nb-alert--info {
+        @apply border-sky-500/30 bg-sky-500/10 text-sky-800 dark:text-sky-100;
+    }
+
+    .nb-avatar {
+        @apply flex h-9 w-9 items-center justify-center rounded-xl bg-nadi-ink font-display text-sm uppercase tracking-wide text-nadi-bone dark:bg-nadi-acid dark:text-nadi-ink;
+    }
+
+    .nb-stat-value {
+        @apply font-display text-3xl leading-none tracking-wide text-slate-900 dark:text-nadi-bone;
+    }
+
+    .nb-divider {
+        @apply h-px w-full bg-gradient-to-r from-transparent via-slate-900/10 to-transparent dark:via-white/10;
+    }
+
+    .nb-link {
+        @apply font-semibold text-nadi-moss underline decoration-nadi-moss/30 underline-offset-4 transition hover:text-slate-900 hover:decoration-slate-900 dark:text-nadi-acid dark:hover:text-nadi-bone;
+    }
+
+    .nb-modal-backdrop {
+        @apply fixed inset-0 z-40 bg-nadi-ink/70 backdrop-blur-sm;
+    }
+
+    .nb-modal {
+        @apply relative z-50 w-full max-w-lg overflow-hidden rounded-2xl border border-slate-900/10 bg-nadi-bone shadow-2xl dark:border-white/10 dark:bg-nadi-panel;
+    }
+
+    .nb-portal-card {
+        @apply relative overflow-hidden rounded-3xl border border-slate-900/10 bg-white/85 shadow-panel backdrop-blur-xl dark:border-white/10 dark:bg-nadi-panel/85;
+    }
+
+    .nb-portal-card::before {
+        content: '';
+        @apply pointer-events-none absolute inset-x-0 top-0 h-1;
+        background: linear-gradient(90deg, transparent, rgba(184, 255, 60, 0.9), rgba(255, 61, 129, 0.7), transparent);
+    }
+}
+
+/* ==========================================================================
+   Utilities — texture, glow, animal animations
+   ========================================================================== */
+
+@layer utilities {
+    .nb-text-gradient {
+        @apply bg-gradient-to-r from-nadi-ink via-nadi-moss to-nadi-ink bg-clip-text text-transparent dark:from-nadi-bone dark:via-nadi-acid dark:to-nadi-bone;
+    }
+
+    .nb-grid-bg {
+        background-image: linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: radial-gradient(70% 70% at 50% 30%, black 0%, transparent 100%);
+        -webkit-mask-image: radial-gradient(70% 70% at 50% 30%, black 0%, transparent 100%);
+    }
+
+    .nb-scanlines {
+        background-image: repeating-linear-gradient(
+            0deg,
+            rgba(148, 163, 184, 0.06) 0px,
+            rgba(148, 163, 184, 0.06) 1px,
+            transparent 1px,
+            transparent 4px
+        );
+    }
+
+    .nb-animal-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+        pointer-events: none;
+        user-select: none;
+    }
+
+    .nb-animal-layer--local {
+        position: absolute;
+    }
+
+    .nb-animal {
+        position: absolute;
+        pointer-events: none;
+        user-select: none;
+        height: auto;
+        max-width: none;
+        will-change: transform, opacity;
+    }
+
+    /* Bat — dark mode */
+    .nb-bat {
+        filter: drop-shadow(0 0 18px rgba(184, 255, 60, 0.35));
+        opacity: 0.38;
+    }
+
+    .nb-bat--fly {
+        animation: nb-bat-fly var(--nb-duration, 30s) linear infinite;
+        animation-delay: var(--nb-delay, 0s);
+    }
+
+    .nb-bat--fly-slow {
+        animation-duration: calc(var(--nb-duration, 30s) * 1.6);
+        opacity: 0.24;
+        filter: drop-shadow(0 0 14px rgba(56, 232, 255, 0.28));
+    }
+
+    .nb-bat--perch {
+        animation: nb-bob 7s ease-in-out infinite;
+        filter: drop-shadow(0 0 26px rgba(184, 255, 60, 0.32));
+        opacity: 0.32;
+    }
+
+    /* Eagle — light mode */
+    .nb-eagle {
+        filter: drop-shadow(0 18px 22px rgba(120, 80, 20, 0.22)) contrast(1.04) saturate(1.04);
+        opacity: 0.34;
+    }
+
+    .nb-eagle--fly {
+        animation: nb-eagle-glide var(--nb-duration, 46s) linear infinite;
+        animation-delay: var(--nb-delay, 0s);
+    }
+
+    .nb-eagle--fly-slow {
+        animation-duration: calc(var(--nb-duration, 46s) * 1.5);
+        opacity: 0.22;
+    }
+
+    .nb-eagle--perch {
+        animation: nb-bob 10s ease-in-out infinite;
+        opacity: 0.28;
+    }
+
+    .nb-float {
+        animation: nb-float 9s ease-in-out infinite;
+    }
+
+    .nb-pulse-ring {
+        animation: nb-pulse 3.2s ease-in-out infinite;
+    }
+}
+
+@keyframes nb-bat-fly {
+    0% {
+        transform: translate3d(-16vw, 0, 0) rotate(-7deg) scale(0.9);
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.42;
+    }
+    45% {
+        transform: translate3d(42vw, -7vh, 0) rotate(5deg) scale(1);
+    }
+    75% {
+        transform: translate3d(78vw, 4vh, 0) rotate(-3deg) scale(1.05);
+    }
+    90% {
+        opacity: 0.32;
+    }
+    100% {
+        transform: translate3d(122vw, -4vh, 0) rotate(-6deg) scale(0.95);
+        opacity: 0;
+    }
+}
+
+@keyframes nb-eagle-glide {
+    0% {
+        transform: translate3d(-18vw, 2vh, 0) rotate(-3deg) scale(0.95);
+        opacity: 0;
+    }
+    12% {
+        opacity: 0.38;
+    }
+    50% {
+        transform: translate3d(46vw, -6vh, 0) rotate(2deg) scale(1.02);
+    }
+    88% {
+        opacity: 0.30;
+    }
+    100% {
+        transform: translate3d(120vw, 5vh, 0) rotate(-2deg) scale(0.98);
+        opacity: 0;
+    }
+}
+
+@keyframes nb-bob {
+    0%,
+    100% {
+        transform: translateY(0) rotate(-2deg);
+    }
+    50% {
+        transform: translateY(-12px) rotate(2deg);
+    }
+}
+
+@keyframes nb-float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+@keyframes nb-pulse {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(184, 255, 60, 0.35);
+    }
+    50% {
+        box-shadow: 0 0 0 14px rgba(184, 255, 60, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .nb-bat--fly,
+    .nb-eagle--fly,
+    .nb-bat--fly-slow,
+    .nb-eagle--fly-slow {
+        opacity: 0 !important;
+    }
+
+    .nb-bat--perch,
+    .nb-eagle--perch,
+    .nb-float,
+    .nb-pulse-ring {
+        animation: none !important;
+    }
+}

@@ -1,0 +1,17 @@
+# Contoh konfigurasi Cloudflare Tunnel (cloudflared) di Debian
+# Simpan ke /etc/cloudflared/config.yml setelah menjalankan `cloudflared tunnel login`
+# dan `cloudflared tunnel create nadi-bayang`.
+
+tunnel: <TUNNEL-UUID-ANDA>
+credentials-file: /etc/cloudflared/<TUNNEL-UUID-ANDA>.json
+
+ingress:
+  # Domain publik untuk dashboard / portal yang diarahkan ke Nginx lokal
+  - hostname: hotspot.domain-anda.com
+    service: http://127.0.0.1:80
+    originRequest:
+      httpHostHeader: hotspot.sekolah.sch.id
+      noTLSVerify: false
+
+  # Fallback wajib di baris terakhir
+  - service: http_status:404
