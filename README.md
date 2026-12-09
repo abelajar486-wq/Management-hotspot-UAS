@@ -272,3 +272,938 @@ $table->string('profile_photo_path')->nullable()->after('email');
 
 Model `User` ditambahkan dengan `profile_photo_path` di `$fillable` dan helper `profilePhotoUrl()` yang mengembalikan URL foto atau fallback ke logo Nadi Bayang.
 
+---
+
+## 9. Template HTML MikroTik Hotspot (Login & Status)
+
+Bagian ini berisi kode HTML statis mandiri yang diekstrak dari view Blade/Livewire asli dan dikonversi agar dapat digunakan langsung di **MikroTik Hotspot** (folder `hotspot` di router MikroTik) tanpa sintaks Blade (`@...`) atau Livewire (`wire:...`).
+
+### 9.1 File Sumber yang Diekstrak
+
+| File Blade/Livewire | Fungsi | Dikonversi Menjadi |
+|---------------------|--------|-------------------|
+| `resources/views/livewire/portal/captive-login.blade.php` | Halaman login captive portal pengguna hotspot | `login.html` |
+| `resources/views/livewire/portal/hotspot-status.blade.php` | Halaman status & info sesi setelah login | `status.html` |
+| `resources/views/layouts/portal.blade.php` | Layout wrapper portal (header, footer, brand) | Digabungkan ke kedua HTML di atas |
+| `resources/views/components/nadi/brand.blade.php` | Komponen logo Nadi Bayang adaptif | Digabungkan ke header kedua HTML |
+| `resources/css/app.css` | Styling Nadi Bayang (Tailwind + kustom) | Disisipkan sebagai `<style>` di setiap HTML |
+
+### 9.2 Cara Pakai di MikroTik Hotspot
+
+1. Salin isi blok kode berikut ke file `login.html` dan `status.html`.
+2. Letakkan keduanya di dalam folder `hotspot` di MikroTik (via WinBox → Files → `hotspot/`).
+3. Pastikan berkas `Nadi bayang.png` juga diunggah ke folder `hotspot/` agar logo tidak pecah.
+4. Di MikroTik IP → Hotspot → Server Profiles, pilih profile hotspot yang digunakan, atur:
+   - **Login HTML**: `login.html`
+   - **Status HTML**: `status.html`
+5. Variabel MikroTik yang digunakan (tandai dengan `$(...)`) akan otomatis diisi oleh router saat halaman dimuat.
+
+### 9.3 Aset Pendukung yang Wajib Disalin
+
+| Berkas | Sumber | Keterangan |
+|--------|--------|------------|
+| `Nadi bayang.png` | `public/images/Nadi bayang.png` | Logo utama (favicon + header) |
+| `kecelawa.png` | `public/images/animals/kecelawa.png` | (Opsional) Ikon mode gelap |
+| `elang.png` | `public/images/animals/elang.png` | (Opsional) Ikon mode siang |
+
+---
+
+### 9.4 Kode HTML — `login.html` (Halaman Login Hotspot)
+
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Hotspot — Nadi Bayang</title>
+    <link rel="icon" href="Nadi bayang.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --nadi-ink: #05060a;
+            --nadi-coal: #0a0c12;
+            --nadi-panel: #10131c;
+            --nadi-line: #222836;
+            --nadi-fog: #8b93a7;
+            --nadi-bone: #f4f0e6;
+            --nadi-sand: #e6dcc8;
+            --nadi-acid: #b8ff3c;
+            --nadi-spark: #ff3d81;
+            --nadi-sky: #38e8ff;
+            --nadi-ember: #ff7a3c;
+            --nadi-amber: #f4b53f;
+            --nadi-moss: #6fae3a;
+        }
+        .dark { color-scheme: dark; }
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: #f4f0e6;
+            color: #475569;
+        }
+        .dark body {
+            background-color: #05060a;
+            color: #f4f0e6;
+        }
+        .font-display { font-family: 'Bebas Neue', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .text-nadi-ink { color: #05060a; }
+        .text-nadi-bone { color: #f4f0e6; }
+        .text-nadi-acid { color: #b8ff3c; }
+        .text-nadi-moss { color: #6fae3a; }
+        .text-nadi-fog { color: #8b93a7; }
+        .text-nadi-spark { color: #ff3d81; }
+        .text-nadi-sky { color: #38e8ff; }
+        .text-nadi-amber { color: #f4b53f; }
+        .bg-nadi-bone { background-color: #f4f0e6; }
+        .bg-nadi-ink { background-color: #05060a; }
+        .bg-nadi-acid { background-color: #b8ff3c; }
+        .bg-nadi-panel { background-color: #10131c; }
+        .border-nadi-acid { border-color: #b8ff3c; }
+        .dark .border-nadi-acid { border-color: #b8ff3c; }
+        .shadow-panel {
+            box-shadow: 0 24px 70px -36px rgba(3, 6, 12, 0.85);
+        }
+        .dark .shadow-panel {
+            box-shadow: 0 24px 70px -36px rgba(3, 6, 12, 0.95);
+        }
+        .nb-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.688rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.22em;
+            color: #94a3b8;
+        }
+        .dark .nb-kicker { color: #8b93a7; }
+        .nb-kicker::before {
+            content: '';
+            display: inline-block;
+            height: 0.375rem;
+            width: 0.375rem;
+            border-radius: 9999px;
+            background-color: #6fae3a;
+            box-shadow: 0 0 12px rgba(184, 255, 60, 0.8);
+        }
+        .dark .nb-kicker::before { background-color: #b8ff3c; }
+        .nb-heading {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.875rem;
+            font-weight: normal;
+            line-height: 1;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            color: #1e293b;
+        }
+        .dark .nb-heading { color: #f4f0e6; }
+        .nb-label {
+            display: block;
+            margin-bottom: 0.375rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.625rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: #94a3b8;
+        }
+        .dark .nb-label { color: #8b93a7; }
+        .nb-input {
+            width: 100%;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(148, 163, 184, 0.09);
+            background-color: rgba(255, 255, 255, 0.85);
+            padding: 0.875rem 1rem;
+            font-size: 0.875rem;
+            color: #1e293b;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .dark .nb-input {
+            border-color: rgba(255, 255, 255, 0.1);
+            background-color: rgba(5, 6, 10, 0.6);
+            color: #f4f0e6;
+        }
+        .nb-input::placeholder { color: #94a3b8; }
+        .dark .nb-input::placeholder { color: #8b93a7; }
+        .nb-input:focus {
+            border-color: #6fae3a;
+            box-shadow: 0 0 0 2px rgba(184, 255, 60, 0.25);
+        }
+        .dark .nb-input:focus {
+            border-color: #b8ff3c;
+            box-shadow: 0 0 0 2px rgba(184, 255, 60, 0.12);
+        }
+        .nb-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            border-radius: 0.75rem;
+            padding: 0.625rem 1rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            outline: none;
+            border: none;
+        }
+        .nb-btn--primary {
+            background-color: #05060a;
+            color: #f4f0e6;
+            box-shadow: 0 10px 15px -3px rgba(5, 6, 10, 0.2);
+        }
+        .dark .nb-btn--primary {
+            background-color: #b8ff3c;
+            color: #05060a;
+        }
+        .nb-btn--primary:hover {
+            background-color: #1e293b;
+        }
+        .dark .nb-btn--primary:hover { background-color: #d4ff66; }
+        .nb-btn--ghost {
+            border: 1px solid rgba(148, 163, 184, 0.09);
+            background-color: rgba(255, 255, 255, 0.6);
+            color: #475569;
+        }
+        .dark .nb-btn--ghost {
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background-color: rgba(255, 255, 255, 0.05);
+            color: #f4f0e6;
+        }
+        .nb-btn--ghost:hover {
+            border-color: rgba(148, 163, 184, 0.15);
+            background-color: #ffffff;
+        }
+        .dark .nb-btn--ghost:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        .nb-btn--danger {
+            background-color: #e11d48;
+            color: #ffffff;
+        }
+        .dark .nb-btn--danger {
+            background-color: #ff3d81;
+            color: #05060a;
+        }
+        .dark .nb-btn--danger:hover { background-color: #fb7185; }
+        .nb-btn--sm {
+            border-radius: 0.5rem;
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+        }
+        .nb-btn--sm svg { width: 1rem; height: 1rem; }
+        .nb-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            border-radius: 9999px;
+            padding: 0.25rem 0.625rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.625rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+        }
+        .nb-badge--acid {
+            background-color: rgba(184, 255, 60, 0.09);
+            color: #6fae3a;
+        }
+        .dark .nb-badge--acid {
+            background-color: rgba(184, 255, 60, 0.06);
+            color: #b8ff3c;
+        }
+        .nb-badge--amber {
+            background-color: rgba(244, 181, 63, 0.09);
+            color: #d97706;
+        }
+        .dark .nb-badge--amber { color: #f4b53f; }
+        .nb-badge--spark {
+            background-color: rgba(255, 61, 129, 0.06);
+            color: #e11d48;
+        }
+        .dark .nb-badge--spark { color: #ff3d81; }
+        .nb-badge--muted {
+            background-color: rgba(148, 163, 184, 0.06);
+            color: #64748b;
+        }
+        .dark .nb-badge--muted {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: #8b93a7;
+        }
+        .nb-alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            border-radius: 0.75rem;
+            border: 1px solid;
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+        }
+        .nb-alert--error {
+            border-color: rgba(251, 113, 133, 0.3);
+            background-color: rgba(251, 113, 133, 0.1);
+            color: #991b1b;
+        }
+        .dark .nb-alert--error { color: #fca5a5; }
+        .nb-alert--info {
+            border-color: rgba(56, 232, 255, 0.3);
+            background-color: rgba(56, 232, 255, 0.1);
+            color: #0c4a6e;
+        }
+        .dark .nb-alert--info { color: #67e8f9; }
+        .nb-portal-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1.5rem;
+            border: 1px solid rgba(148, 163, 184, 0.09);
+            background-color: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+        }
+        .dark .nb-portal-card {
+            border-color: rgba(255, 255, 255, 0.1);
+            background-color: rgba(16, 19, 28, 0.85);
+        }
+        .nb-portal-card::before {
+            content: '';
+            position: absolute;
+            inset-x: 0;
+            top: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(184, 255, 60, 0.9), rgba(255, 61, 129, 0.7), transparent);
+        }
+        .nb-logo-container {
+            display: inline-flex;
+            height: 3rem;
+            width: 3rem;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 0.75rem;
+            border: 1px solid;
+            padding: 0.25rem;
+            background-color: rgba(244, 240, 230, 0.8);
+            border-color: rgba(148, 163, 184, 0.09);
+        }
+        .dark .nb-logo-container {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        .nb-logo-img {
+            height: 2.25rem;
+            width: 2.25rem;
+            object-fit: contain;
+        }
+        .dark .nb-logo-img {
+            filter: drop-shadow(0 0 10px rgba(184, 255, 60, 0.5));
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between px-4 py-6 sm:px-6 lg:px-8">
+
+    <!-- Animal stage placeholder (optional, MikroTik may not support animations) -->
+    <!-- <div class="fixed inset-0 z-0 pointer-events-none" aria-hidden="true"></div> -->
+
+    <div class="relative z-10 flex min-h-screen flex-col justify-between">
+        <header class="mx-auto flex w-full max-w-3xl items-center justify-between gap-3">
+            <a href="#" class="focus:outline-none">
+                <div class="inline-flex items-center gap-3">
+                    <div class="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border p-1 nb-logo-container">
+                        <img src="Nadi bayang.png" alt="Nadi Bayang" class="h-9 w-9 object-contain nb-logo-img">
+                        <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-nadi-ink bg-nadi-acid dark:border-nadi-acid dark:bg-nadi-acid"></span>
+                    </div>
+                    <div class="leading-tight">
+                        <div class="font-display text-xl uppercase tracking-[0.08em] text-slate-900 dark:text-nadi-bone">
+                            Nadi <span class="text-nadi-moss dark:text-nadi-acid">Bayang</span>
+                        </div>
+                        <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-nadi-fog">
+                            Hotspot Captive Portal
+                        </div>
+                    </div>
+                </div>
+            </a>
+            <div class="flex items-center gap-2">
+                <span class="nb-kicker">Gerbang Jaringan Nadi Bayang</span>
+                <span class="nb-badge nb-badge--amber">Mode Pratinjau UI</span>
+            </div>
+        </header>
+
+        <main class="mx-auto my-8 w-full max-w-lg">
+            <div class="nb-portal-card p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <span class="nb-kicker">Gerbang Jaringan Nadi Bayang</span>
+                    <span class="nb-badge nb-badge--amber">Mode Pratinjau UI</span>
+                </div>
+
+                <h1 class="nb-heading mt-3">Login Hotspot</h1>
+                <p class="mt-1.5 text-sm text-slate-600 dark:text-nadi-fog">
+                    Masukkan username dan kata sandi voucher hotspot untuk membuka akses internet.
+                </p>
+
+                <!-- Info pesan dari MikroTik: $(error) atau $(chap-id) -->
+                <div id="portal-notice" class="mt-4 nb-alert nb-alert--info hidden">
+                    <span id="portal-notice-text">Selamat datang di Nadi Bayang Hotspot.</span>
+                </div>
+
+                <div id="portal-error" class="mt-4 nb-alert nb-alert--error hidden">
+                    <span id="portal-error-text">Username atau kata sandi salah.</span>
+                </div>
+
+                <form id="login-form" class="mt-6 space-y-4" action="$(link-login-only)" method="post">
+                    <input type="hidden" name="username" value="">
+                    <input type="hidden" name="password" value="">
+                    <input type="hidden" name="dst" value="">
+                    <input type="hidden" name="popup" value="true">
+
+                    <div>
+                        <label for="portal-username" class="nb-label">Username / Kode Voucher</label>
+                        <input
+                            id="portal-username"
+                            type="text"
+                            name="username"
+                            class="nb-input"
+                            placeholder="Contoh: bayang-rpl01"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
+
+                    <div>
+                        <label for="portal-password" class="nb-label">Kata Sandi / PIN</label>
+                        <input
+                            id="portal-password"
+                            type="password"
+                            name="password"
+                            class="nb-input"
+                            placeholder="Masukkan kata sandi"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+
+                    <!-- Info IP/MAC yang terdeteksi MikroTik: $(ip), $(mac) -->
+                    <div id="client-info" class="rounded-xl border border-slate-900/10 bg-slate-900/5 px-3.5 py-2.5 font-mono text-[11px] text-slate-600 dark:border-white/10 dark:bg-black/25 dark:text-nadi-fog hidden">
+                        <div>IP Terdetekri: <span id="client-ip">$(ip)</span></div>
+                        <div>MAC Terdetekri: <span id="client-mac">$(mac)</span></div>
+                    </div>
+
+                    <button type="submit" class="nb-btn nb-btn--primary w-full">
+                        Hubungkan ke Hotspot
+                    </button>
+
+                    <div class="pt-1 text-center">
+                        <a href="$(link-login)" class="nb-btn nb-btn--ghost nb-btn--sm w-full">
+                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M19 12H5m7-7-7 7 7 7"/>
+                            </svg>
+                            <span>Kembali ke Dashboard</span>
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </main>
+
+        <footer class="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-nadi-fog">
+            <span>Jalur Akses Pengguna Hotspot · Terpisah dari Panel Administrator</span>
+            <div class="flex items-center gap-3">
+                <a href="#" class="text-nadi-moss hover:text-nadi-ink dark:text-nadi-acid dark:hover:text-nadi-bone underline underline-offset-4">Beranda</a>
+                <a href="#" class="text-nadi-moss hover:text-nadi-ink dark:text-nadi-acid dark:hover:text-nadi-bone underline underline-offset-4">Login Staf / Admin</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // MikroTik hotspot placeholder injection example:
+        // Jika $(error) tidak kosong, tampilkan alert error
+        var errorMsg = '$(error)';
+        if (errorMsg && errorMsg !== '$(error)') {
+            var errBox = document.getElementById('portal-error');
+            var errText = document.getElementById('portal-error-text');
+            if (errBox && errText) {
+                errText.textContent = errorMsg;
+                errBox.classList.remove('hidden');
+            }
+        }
+
+        var noticeMsg = '$(chap-id)';
+        if (noticeMsg && noticeMsg !== '$(chap-id)') {
+            var noticeBox = document.getElementById('portal-notice');
+            var noticeText = document.getElementById('portal-notice-text');
+            if (noticeBox && noticeText) {
+                noticeText.textContent = noticeMsg;
+                noticeBox.classList.remove('hidden');
+            }
+        }
+
+        // Tampilkan info IP/MAC jika tersedia
+        var clientIp = '$(ip)';
+        var clientMac = '$(mac)';
+        var clientInfo = document.getElementById('client-info');
+        if (clientInfo && (clientIp !== '$(ip)' || clientMac !== '$(mac)')) {
+            var ipEl = document.getElementById('client-ip');
+            var macEl = document.getElementById('client-mac');
+            if (ipEl && clientIp !== '$(ip)') ipEl.textContent = clientIp;
+            if (macEl && clientMac !== '$(mac)') macEl.textContent = clientMac;
+            clientInfo.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
+```
+
+---
+
+### 9.5 Kode HTML — `status.html` (Halaman Status & Informasi Pengguna)
+
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Status Hotspot — Nadi Bayang</title>
+    <link rel="icon" href="Nadi bayang.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --nadi-ink: #05060a;
+            --nadi-coal: #0a0c12;
+            --nadi-panel: #10131c;
+            --nadi-line: #222836;
+            --nadi-fog: #8b93a7;
+            --nadi-bone: #f4f0e6;
+            --nadi-sand: #e6dcc8;
+            --nadi-acid: #b8ff3c;
+            --nadi-spark: #ff3d81;
+            --nadi-sky: #38e8ff;
+            --nadi-ember: #ff7a3c;
+            --nadi-amber: #f4b53f;
+            --nadi-moss: #6fae3a;
+        }
+        .dark { color-scheme: dark; }
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: #f4f0e6;
+            color: #475569;
+        }
+        .dark body {
+            background-color: #05060a;
+            color: #f4f0e6;
+        }
+        .font-display { font-family: 'Bebas Neue', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .text-nadi-ink { color: #05060a; }
+        .text-nadi-bone { color: #f4f0e6; }
+        .text-nadi-acid { color: #b8ff3c; }
+        .text-nadi-moss { color: #6fae3a; }
+        .text-nadi-fog { color: #8b93a7; }
+        .text-nadi-spark { color: #ff3d81; }
+        .text-nadi-sky { color: #38e8ff; }
+        .text-nadi-amber { color: #f4b53f; }
+        .bg-nadi-bone { background-color: #f4f0e6; }
+        .bg-nadi-ink { background-color: #05060a; }
+        .bg-nadi-acid { background-color: #b8ff3c; }
+        .bg-nadi-panel { background-color: #10131c; }
+        .border-nadi-acid { border-color: #b8ff3c; }
+        .dark .border-nadi-acid { border-color: #b8ff3c; }
+        .shadow-panel {
+            box-shadow: 0 24px 70px -36px rgba(3, 6, 12, 0.85);
+        }
+        .dark .shadow-panel {
+            box-shadow: 0 24px 70px -36px rgba(3, 6, 12, 0.95);
+        }
+        .nb-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.688rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.22em;
+            color: #94a3b8;
+        }
+        .dark .nb-kicker { color: #8b93a7; }
+        .nb-kicker::before {
+            content: '';
+            display: inline-block;
+            height: 0.375rem;
+            width: 0.375rem;
+            border-radius: 9999px;
+            background-color: #6fae3a;
+            box-shadow: 0 0 12px rgba(184, 255, 60, 0.8);
+        }
+        .dark .nb-kicker::before { background-color: #b8ff3c; }
+        .nb-heading {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.875rem;
+            font-weight: normal;
+            line-height: 1;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            color: #1e293b;
+        }
+        .dark .nb-heading { color: #f4f0e6; }
+        .nb-label {
+            display: block;
+            margin-bottom: 0.375rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.625rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: #94a3b8;
+        }
+        .dark .nb-label { color: #8b93a7; }
+        .nb-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            border-radius: 9999px;
+            padding: 0.25rem 0.625rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.625rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+        }
+        .nb-badge--acid {
+            background-color: rgba(184, 255, 60, 0.09);
+            color: #6fae3a;
+        }
+        .dark .nb-badge--acid {
+            background-color: rgba(184, 255, 60, 0.06);
+            color: #b8ff3c;
+        }
+        .nb-badge--amber {
+            background-color: rgba(244, 181, 63, 0.09);
+            color: #d97706;
+        }
+        .dark .nb-badge--amber { color: #f4b53f; }
+        .nb-badge--sky {
+            background-color: rgba(56, 232, 255, 0.09);
+            color: #0c4a6e;
+        }
+        .dark .nb-badge--sky { color: #67e8f9; }
+        .nb-badge--muted {
+            background-color: rgba(148, 163, 184, 0.06);
+            color: #64748b;
+        }
+        .dark .nb-badge--muted {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: #8b93a7;
+        }
+        .nb-dot {
+            display: inline-block;
+            height: 0.375rem;
+            width: 0.375rem;
+            border-radius: 9999px;
+        }
+        .animate-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .nb-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            border-radius: 0.75rem;
+            padding: 0.625rem 1rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            outline: none;
+            border: none;
+        }
+        .nb-btn--primary {
+            background-color: #05060a;
+            color: #f4f0e6;
+        }
+        .dark .nb-btn--primary {
+            background-color: #b8ff3c;
+            color: #05060a;
+        }
+        .nb-btn--primary:hover {
+            background-color: #1e293b;
+        }
+        .dark .nb-btn--primary:hover { background-color: #d4ff66; }
+        .nb-btn--ghost {
+            border: 1px solid rgba(148, 163, 184, 0.09);
+            background-color: rgba(255, 255, 255, 0.6);
+            color: #475569;
+        }
+        .dark .nb-btn--ghost {
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background-color: rgba(255, 255, 255, 0.05);
+            color: #f4f0e6;
+        }
+        .nb-btn--ghost:hover {
+            border-color: rgba(148, 163, 184, 0.15);
+            background-color: #ffffff;
+        }
+        .dark .nb-btn--ghost:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        .nb-btn--soft {
+            background-color: rgba(148, 163, 184, 0.05);
+            color: #475569;
+        }
+        .dark .nb-btn--soft {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: #f4f0e6;
+        }
+        .nb-btn--soft:hover {
+            background-color: rgba(148, 163, 184, 0.1);
+        }
+        .dark .nb-btn--soft:hover { background-color: rgba(255, 255, 255, 0.1); }
+        .nb-btn--danger {
+            background-color: #e11d48;
+            color: #ffffff;
+        }
+        .dark .nb-btn--danger {
+            background-color: #ff3d81;
+            color: #05060a;
+        }
+        .dark .nb-btn--danger:hover { background-color: #fb7185; }
+        .nb-btn--sm {
+            border-radius: 0.5rem;
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+        }
+        .nb-btn--sm svg { width: 1rem; height: 1rem; }
+        .nb-portal-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1.5rem;
+            border: 1px solid rgba(148, 163, 184, 0.09);
+            background-color: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+        }
+        .dark .nb-portal-card {
+            border-color: rgba(255, 255, 255, 0.1);
+            background-color: rgba(16, 19, 28, 0.85);
+        }
+        .nb-portal-card::before {
+            content: '';
+            position: absolute;
+            inset-x: 0;
+            top: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(184, 255, 60, 0.9), rgba(255, 61, 129, 0.7), transparent);
+        }
+        .nb-logo-container {
+            display: inline-flex;
+            height: 3rem;
+            width: 3rem;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 0.75rem;
+            border: 1px solid;
+            padding: 0.25rem;
+            background-color: rgba(244, 240, 230, 0.8);
+            border-color: rgba(148, 163, 184, 0.09);
+        }
+        .dark .nb-logo-container {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        .nb-logo-img {
+            height: 2.25rem;
+            width: 2.25rem;
+            object-fit: contain;
+        }
+        .dark .nb-logo-img {
+            filter: drop-shadow(0 0 10px rgba(184, 255, 60, 0.5));
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+            }
+            .animate-pulse { animation: none !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between px-4 py-6 sm:px-6 lg:px-8">
+
+    <div class="relative z-10 flex min-h-screen flex-col justify-between">
+        <header class="mx-auto flex w-full max-w-3xl items-center justify-between gap-3">
+            <a href="$(link-login)" class="focus:outline-none">
+                <div class="inline-flex items-center gap-3">
+                    <div class="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border p-1 nb-logo-container">
+                        <img src="Nadi bayang.png" alt="Nadi Bayang" class="h-9 w-9 object-contain nb-logo-img">
+                        <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-nadi-ink bg-nadi-acid dark:border-nadi-acid dark:bg-nadi-acid"></span>
+                    </div>
+                    <div class="leading-tight">
+                        <div class="font-display text-xl uppercase tracking-[0.08em] text-slate-900 dark:text-nadi-bone">
+                            Nadi <span class="text-nadi-moss dark:text-nadi-acid">Bayang</span>
+                        </div>
+                        <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500 dark:text-nadi-fog">
+                            Hotspot Captive Portal
+                        </div>
+                    </div>
+                </div>
+            </a>
+            <div class="flex items-center gap-2">
+                <a href="#" class="nb-btn nb-btn--ghost nb-btn--sm">
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 12H5m7-7-7 7 7 7"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+                <!-- Theme toggle placeholder (MikroTik does not support JS theme toggle natively) -->
+                <span class="nb-badge nb-badge--acid">
+                    <span class="nb-dot bg-nadi-moss dark:bg-nadi-acid animate-pulse"></span>
+                    Terhubung
+                </span>
+                <span class="nb-badge nb-badge--amber">Mode Pratinjau UI</span>
+            </div>
+        </header>
+
+        <main class="mx-auto my-8 w-full max-w-lg">
+            <div class="nb-portal-card p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="inline-flex items-center gap-2">
+                        <span class="nb-badge nb-badge--acid">
+                            <span class="nb-dot bg-nadi-moss dark:bg-nadi-acid animate-pulse"></span>
+                            Terhubung
+                        </span>
+                        <span class="nb-badge nb-badge--amber">Mode Pratinjau UI</span>
+                    </div>
+
+                    <button type="button" onclick="location.reload()" class="nb-btn nb-btn--ghost nb-btn--sm">
+                        Segarkan
+                    </button>
+                </div>
+
+                <h1 class="nb-heading mt-4">$(username)</h1>
+                <p class="mt-1 text-sm text-slate-600 dark:text-nadi-fog">
+                    Profil layanan: <span class="font-mono font-semibold text-slate-900 dark:text-nadi-bone">$(profile)</span>
+                </p>
+
+                <dl class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div class="rounded-xl border border-slate-900/10 bg-white/70 p-3.5 dark:border-white/10 dark:bg-white/[0.03]">
+                        <dt class="nb-label">IP Address</dt>
+                        <dd class="font-mono text-sm font-semibold text-slate-900 dark:text-nadi-bone">$(ip)</dd>
+                    </div>
+
+                    <div class="rounded-xl border border-slate-900/10 bg-white/70 p-3.5 dark:border-white/10 dark:bg-white/[0.03]">
+                        <dt class="nb-label">MAC Address</dt>
+                        <dd class="font-mono text-sm font-semibold text-slate-900 dark:text-nadi-bone">$(mac)</dd>
+                    </div>
+
+                    <div class="rounded-xl border border-slate-900/10 bg-white/70 p-3.5 dark:border-white/10 dark:bg-white/[0.03]">
+                        <dt class="nb-label">Uptime Berjalan</dt>
+                        <dd class="font-mono text-sm font-semibold text-slate-900 dark:text-nadi-bone">$(uptime)</dd>
+                        <div class="mt-0.5 font-mono text-[11px] text-slate-500 dark:text-nadi-fog">
+                            Login: $(login-time)
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl border border-slate-900/10 bg-white/70 p-3.5 dark:border-white/10 dark:bg-white/[0.03]">
+                        <dt class="nb-label">Sisa Durasi Akses</dt>
+                        <dd class="font-mono text-sm font-semibold text-nadi-moss dark:text-nadi-acid">$(time-left)</dd>
+                        <div class="mt-0.5 font-mono text-[11px] text-slate-500 dark:text-nadi-fog">
+                            s/d $(expires-after)
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl border border-slate-900/10 bg-white/70 p-3.5 dark:border-white/10 dark:bg-white/[0.03]">
+                        <dt class="nb-label">Download (RX)</dt>
+                        <dd class="font-mono text-sm font-semibold text-slate-900 dark:text-nadi-bone">$(bytes-in-nice)</dd>
+                        <div class="mt-0.5 font-mono text-[11px] text-slate-500 dark:text-nadi-fog">
+                            Kecepatan: $(rate-bytes-in-nice)
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl border border-slate-900/10 bg-white/70 p-3.5 dark:border-white/10 dark:bg-white/[0.03]">
+                        <dt class="nb-label">Upload (TX)</dt>
+                        <dd class="font-mono text-sm font-semibold text-slate-900 dark:text-nadi-bone">$(bytes-out-nice)</dd>
+                        <div class="mt-0.5 font-mono text-[11px] text-slate-500 dark:text-nadi-fog">
+                            Kecepatan: $(rate-bytes-out-nice)
+                        </div>
+                    </div>
+                </dl>
+
+                <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-900/10 pt-5 dark:border-white/10">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a href="$(link-orig)" class="nb-btn nb-btn--soft nb-btn--sm">
+                            Lanjutkan ke Tujuan →
+                        </a>
+                    </div>
+
+                    <button type="button" onclick="location.href='$(link-logout)'" class="nb-btn nb-btn--danger">
+                        Putuskan Koneksi
+                    </button>
+                </div>
+
+                <div class="mt-3 font-mono text-[11px] text-slate-500 dark:text-nadi-fog">
+                    ID Sesi: $(session-id)
+                </div>
+            </div>
+        </main>
+
+        <footer class="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-nadi-fog">
+            <span>Jalur Akses Pengguna Hotspot · Terpisah dari Panel Administrator</span>
+            <div class="flex items-center gap-3">
+                <a href="#" class="text-nadi-moss hover:text-nadi-ink dark:text-nadi-acid dark:hover:text-nadi-bone underline underline-offset-4">Beranda</a>
+                <a href="$(link-logout)" class="text-nadi-moss hover:text-nadi-ink dark:text-nadi-acid dark:hover:text-nadi-bone underline underline-offset-4">Keluar</a>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
+```
+
+---
+
+### 9.6 Daftar Variabel Placeholder MikroTik yang Digunakan
+
+| Placeholder | Keterangan |
+|-------------|------------|
+| `$(username)` | Nama pengguna hotspot |
+| `$(password)` | Kata sandi pengguna (hanya login form) |
+| `$(error)` | Pesan error login (username salah, dll.) |
+| `$(chap-id)` | ID challenge MikroTik (untuk notifikasi) |
+| `$(ip)` | Alamat IP pengguna |
+| `$(mac)` | Alamat MAC pengguna |
+| `$(uptime)` | Waktu sesi berjalan |
+| `$(login-time)` | Waktu login |
+| `$(time-left)` | Sisa durasi akses |
+| `$(expires-after)` | Waktu kedaluwarsa akses |
+| `$(bytes-in-nice)` | Total download (format terbaca) |
+| `$(bytes-out-nice)` | Total upload (format terbaca) |
+| `$(rate-bytes-in-nice)` | Kecepatan download saat ini |
+| `$(rate-bytes-out-nice)` | Kecepatan upload saat ini |
+| `$(session-id)` | ID sesi unik |
+| `$(link-login)` | URL login MikroTik |
+| `$(link-login-only)` | URL login hanya (tanpa redirect) |
+| `$(link-logout)` | URL logout / putuskan koneksi |
+| `$(link-orig)` | URL tujuan asli sebelum diarahkan ke hotspot |
+| `$(profile)` | Nama profil layanan pengguna |
+
+
