@@ -56,6 +56,29 @@ Proyek praktik kolaborasi kelas **XI TKJ & RPL** untuk membangun sistem manajeme
 
 ## 3. Instalasi & Setup Lokal (Breeze + Spatie)
 
+### 3.1 Konfigurasi Database MySQL
+
+Proyek ini diatur untuk menggunakan **MySQL** sebagai database utama. Sebelum menjalankan migrasi, pastikan Anda telah:
+
+1. **Install MySQL Server** (misalnya via XAMPP, WAMP, atau MySQL Community Server) dan pastikan MySQL berjalan di port `3306`.
+2. **Aktifkan ekstensi `pdo_mysql`** di PHP (sudah tersedia di `php.ini`, baris `extension=pdo_mysql`).
+3. **Buat database** bernama `nadi_bayang` di MySQL:
+   ```sql
+   CREATE DATABASE nadi_bayang CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+4. **Pastikan `.env`** mengatur koneksi MySQL (sudah dikonfigurasi):
+   ```
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=nadi_bayang
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+5. **File SQLite lama** (`database/database.sqlite`) telah di-rename menjadi `database.sqlite.bak` agar tidak bentrok dengan MySQL.
+
+### 3.2 Langkah Instalasi
+
 ```bash
 # 1. Install dependensi PHP & Node
 composer install
@@ -74,6 +97,7 @@ npm run build
 # 5. Jalankan server lokal
 php artisan serve
 ```
+
 
 ### Akun Bawaan Seeder
 | Tipe | Email / Username | Kata Sandi | Role / Catatan |
@@ -111,10 +135,61 @@ Untuk menyambungkan ke MikroTik asli:
 
 ## 6. Deployment Debian + Nginx + Cloudflare Tunnel
 
-1. Copy proyek ke `/var/www/nadi-bayang`, jalankan `composer install --no-dev --optimize-autoloader`, `npm ci && npm run build`, `php artisan migrate --force`, dan `php artisan config:cache route:cache view:cache`.
-2. Gunakan contoh virtual host Nginx di `deploy/nginx/nadi-bayang.conf`.
-3. Gunakan contoh tunnel di `deploy/cloudflared/config.yml` dan jalankan `cloudflared` sebagai service systemd.
-4. Set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://hotspot.domain-anda.com`.
+### 6.1 Informasi untuk Setup Server (Jawaban untuk Admin Server)
+
+| # | Pertanyaan | Jawaban |
+|---|-----------|---------|
+| 1 | **Stack & versi** | **Laravel 13** (PHP framework), **PHP 8.5.8**, **Node.js / Vite** (frontend build tool). Bukan PHP native, bukan Python. |
+| 2 | **Source code** | Source code ada di repositori lokal proyek ini. Silakan salin seluruh isi folder ke server atau ekspor sebagai `.zip`. Tidak ada link GitHub publik saat ini. |
+| 3 | **Database MySQL** | Nama database: `nadi_bayang` (charset `utf8mb4`, collation `utf8mb4_unicode_ci`). File `.sql` belum diekspor; jalankan `php artisan migrate --seed` di server untuk membuat semua tabel (users, permission tables, hotspot_accounts, profile_photo_path, cache, sessions, jobs). |
+| 4 | **File `.env` / MikroTik API** | Salin `.env.example` ke `.env`, lalu isi settingan MikroTik dari Sigit:<br>`HOTSPOT_DRIVER=mikrotik`<br>`HOTSPOT_BASE_URL=http://192.168.10.5:8728`<br>`HOTSPOT_USERNAME=api-web`<br>`HOTSPOT_PASSWORD=<password_dari_Sigit>`<br>`HOTSPOT_SSL_VERIFY=false`<br>Server Hotspot: `1` |
+| 5 | **Port & perintah start** | Bukan Node.js. Aplikasi PHP/Laravel dijalankan melalui **Nginx** (port 80/443) atau **PHP built-in server** (port 8000 untuk development). Jangan gunakan port 80 atau 3000 untuk `php artisan serve`; gunakan port 8000 atau diarahkan melalui Nginx. Perintah start: `php artisan serve --host=0.0.0.0 --port=8000` (dev) atau via Nginx + PHP-FPM (production). |
+
+### 6.2 Langkah Deploy di Debian
+
+1. Copy proyek ke `/var/www/nadi-bayang`:
+   ```bash
+   sudo mkdir -p /var/www/nadi-bayang
+   sudo cp -r . /var/www/nadi-bayang/
+   cd /var/www/nadi-bayang
+   ```
+
+2. Install dependensi:
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   npm ci && npm run build
+   ```
+
+3. Siapkan environment:
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Edit `.env` dan isi `APP_URL`, `DB_*`, serta `HOTSPOT_*` sesuai settingan MikroTik dari Sigit (lihat tabel di atas).
+
+4. Buat database MySQL `nadi_bayang` dan jalankan migrasi:
+   ```bash
+   mysql -u root -p -e "CREATE DATABASE nadi_bayang CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+   php artisan migrate --force --seed
+   ```
+
+5. Buat symlink storage dan cache konfigurasi:
+   ```bash
+   php artisan storage:link
+   php artisan config:cache
+   php artisan route:cache
+   php artisan view:cache
+   ```
+
+6. Konfigurasi Nginx (lihat `deploy/nginx/nadi-bayang.conf`) dan jalankan `cloudflared` sebagai service systemd (lihat `deploy/cloudflared/config.yml`).
+
+7. Set production:
+   ```
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_URL=https://hotspot.domain-anda.com
+   ```
+
 
 ---
 
