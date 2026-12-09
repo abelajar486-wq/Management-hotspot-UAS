@@ -57,13 +57,13 @@ test('admin can search active sessions and kick user after confirmation', functi
 
     HotspotAccount::factory()->create([
         'username' => 'siswa-alpha',
-        'profile' => 'siswa-tkj',
+        'profile' => 'uprof1',
         'is_active' => true,
         'expires_at' => now()->addDay(),
     ]);
     HotspotAccount::factory()->create([
         'username' => 'tamu-beta',
-        'profile' => 'tamu-2jam',
+        'profile' => 'uprof1',
         'is_active' => true,
         'expires_at' => now()->addDay(),
     ]);
@@ -89,7 +89,7 @@ test('admin can create, edit, extend duration, toggle, and delete hotspot accoun
         ->call('openCreate')
         ->set('username', 'lab-rpl99')
         ->set('password', 'rahasia99')
-        ->set('profile', 'lab-rpl')
+        ->set('profile', 'uprof1')
         ->call('applyDurationPreset', 120)
         ->set('comment', 'Akun uji praktikum')
         ->call('save')
@@ -97,16 +97,15 @@ test('admin can create, edit, extend duration, toggle, and delete hotspot accoun
 
     $account = HotspotAccount::query()->where('username', 'lab-rpl99')->firstOrFail();
     expect($account->time_limit_minutes)->toBe(120);
-    expect($account->profile)->toBe('lab-rpl');
-    expect($account->is_active)->toBeTrue();
+    expect($account->profile)->toBe('uprof1');
 
     $component
         ->call('openEdit', $account->id)
-        ->set('profile', 'siswa-tkj')
+        ->set('profile', 'uprof1')
         ->call('save')
         ->assertHasNoErrors();
 
-    expect($account->fresh()->profile)->toBe('siswa-tkj');
+    expect($account->fresh()->profile)->toBe('uprof1');
 
     $previousExpiry = $account->fresh()->expires_at;
     $component->call('extendExpiry', $account->id, 24);

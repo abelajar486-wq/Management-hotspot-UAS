@@ -181,9 +181,7 @@
                             <input id="form-profile" type="text" wire:model="profile" list="hotspot-profile-presets" class="nb-input" required>
                             <datalist id="hotspot-profile-presets">
                                 <option value="default">
-                                <option value="siswa-tkj">
-                                <option value="lab-rpl">
-                                <option value="tamu-2jam">
+                                <option value="uprof1">
                             </datalist>
                             @error('profile') <p class="mt-1 text-xs text-rose-500">{{ $message }}</p> @enderror
                         </div>

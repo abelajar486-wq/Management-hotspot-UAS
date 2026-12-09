@@ -17,7 +17,7 @@ class HotspotAccountFactory extends Factory
      */
     public function definition(): array
     {
-        $profiles = ['default', 'siswa-tkj', 'lab-rpl', 'tamu-2jam'];
+        $profiles = ['default', 'uprof1'];
         $profile = fake()->randomElement($profiles);
 
         return [
@@ -25,9 +25,7 @@ class HotspotAccountFactory extends Factory
             'password' => fake()->bothify('nb-####??'),
             'profile' => $profile,
             'time_limit_minutes' => match ($profile) {
-                'tamu-2jam' => 120,
-                'siswa-tkj' => 480,
-                'lab-rpl' => 720,
+                'uprof1' => 120,
                 default => 1440,
             },
             'data_limit_mb' => fake()->optional(0.4)->randomElement([512, 1024, 2048, 5120]),

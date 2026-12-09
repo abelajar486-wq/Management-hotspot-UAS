@@ -65,7 +65,7 @@ test('active hotspot user can authenticate via captive portal, view status, and 
     HotspotAccount::factory()->create([
         'username' => 'bayang-portal',
         'password' => 'portal99',
-        'profile' => 'lab-rpl',
+        'profile' => 'uprof1',
         'time_limit_minutes' => 240,
         'used_uptime_seconds' => 600,
         'is_active' => true,
@@ -88,7 +88,7 @@ test('active hotspot user can authenticate via captive portal, view status, and 
     $this->get('/portal/status')
         ->assertOk()
         ->assertSee('bayang-portal')
-        ->assertSee('lab-rpl')
+        ->assertSee('uprof1')
         ->assertSee('Terhubung')
         ->assertSee('Kembali ke Dashboard');
 

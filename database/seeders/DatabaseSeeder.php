@@ -40,7 +40,7 @@ class DatabaseSeeder extends Seeder
             [
                 'username' => 'bayang-rpl01',
                 'password' => 'nadi1234',
-                'profile' => 'lab-rpl',
+                'profile' => 'uprof1',
                 'time_limit_minutes' => 480,
                 'data_limit_mb' => 4096,
                 'expires_at' => now()->addDays(7),
@@ -51,7 +51,7 @@ class DatabaseSeeder extends Seeder
             [
                 'username' => 'tkj-noc02',
                 'password' => 'nadi1234',
-                'profile' => 'siswa-tkj',
+                'profile' => 'uprof1',
                 'time_limit_minutes' => 720,
                 'data_limit_mb' => null,
                 'expires_at' => now()->addDays(5),
@@ -62,7 +62,7 @@ class DatabaseSeeder extends Seeder
             [
                 'username' => 'tamu-senja',
                 'password' => 'senja99',
-                'profile' => 'tamu-2jam',
+                'profile' => 'uprof1',
                 'time_limit_minutes' => 120,
                 'data_limit_mb' => 1024,
                 'expires_at' => now()->addMinutes(45),
@@ -84,7 +84,7 @@ class DatabaseSeeder extends Seeder
             [
                 'username' => 'voucher-lewat',
                 'password' => 'lewat00',
-                'profile' => 'tamu-2jam',
+                'profile' => 'uprof1',
                 'time_limit_minutes' => 120,
                 'data_limit_mb' => 512,
                 'expires_at' => now()->subHours(6),

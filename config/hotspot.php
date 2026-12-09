@@ -33,6 +33,8 @@ return [
         'ssl' => (bool) env('HOTSPOT_SSL', false),
         'ssl_verify' => (bool) env('HOTSPOT_SSL_VERIFY', true),
         'timeout' => (int) env('HOTSPOT_TIMEOUT', 10),
+        'server' => env('HOTSPOT_SERVER', 'hotspot1'),
+        'profiles' => array_filter(explode(',', env('HOTSPOT_PROFILES', 'default,uprof1'))),
         'hotspot_profile_default' => env('HOTSPOT_DEFAULT_PROFILE', 'default'),
     ],
 
