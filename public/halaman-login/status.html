@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Status Hotspot — Nadi Bayang</title>
-    <link rel="icon" href="../images/Nadi bayang.png" type="image/png">
+    <link rel="icon" href="images/Nadi bayang.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -384,6 +384,91 @@
             .nb-logo-container { height: 4rem; width: 4rem; }
             .nb-logo-img { height: 3.5rem; width: 3.5rem; }
         }
+
+        /* ============================================================
+           FALLBACK OFFLINE / WALLED GARDEN
+           Saat CDN Tailwind dan Google Fonts tidak terjangkau
+           (sebelum login MikroTik membuka akses internet),
+           gaya di bawah ini menjamin halaman tetap rapi, kontras,
+           dan semua tautan/tombol tetap berfungsi.
+           ============================================================ */
+        .font-display {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+        }
+        .font-mono {
+            font-family: ui-monospace, SFMono-Regular, 'Consolas', 'Liberation Mono', monospace !important;
+        }
+
+        .flex { display: flex !important; }
+        .inline-flex { display: inline-flex !important; }
+        .grid { display: grid !important; }
+        .block { display: block !important; }
+        .hidden { display: none !important; }
+        .flex-col { flex-direction: column !important; }
+        .flex-wrap { flex-wrap: wrap !important; }
+        .items-center { align-items: center !important; }
+        .justify-center { justify-content: center !important; }
+        .justify-between { justify-content: space-between !important; }
+        .gap-2 { gap: 0.5rem !important; }
+        .gap-3 { gap: 0.75rem !important; }
+        .w-full { width: 100% !important; }
+        .max-w-lg { max-width: 32rem !important; }
+        .max-w-3xl { max-width: 48rem !important; }
+        .min-h-screen { min-height: 100vh !important; }
+        .mx-auto { margin-left: auto !important; margin-right: auto !important; }
+        .my-8 { margin-top: 2rem !important; margin-bottom: 2rem !important; }
+        .px-4 { padding-left: 1rem !important; padding-right: 1rem !important; }
+        .py-6 { padding-top: 1.5rem !important; padding-bottom: 1.5rem !important; }
+        .p-6 { padding: 1.5rem !important; }
+        .p-3\.5 { padding: 0.875rem !important; }
+        .pt-5 { padding-top: 1.25rem !important; }
+        .mt-1 { margin-top: 0.25rem !important; }
+        .mt-1\.5 { margin-top: 0.375rem !important; }
+        .mt-3 { margin-top: 0.75rem !important; }
+        .mt-4 { margin-top: 1rem !important; }
+        .mt-6 { margin-top: 1.5rem !important; }
+        .space-y-5 > * + * { margin-top: 1.25rem !important; }
+        .rounded-xl { border-radius: 0.75rem !important; }
+        .rounded-9999px { border-radius: 9999px !important; }
+        .border { border: 1px solid !important; }
+        .border-t { border-top: 1px solid !important; }
+        .overflow-hidden { overflow: hidden !important; }
+        .shrink-0 { flex-shrink: 0 !important; }
+        .cursor-pointer { cursor: pointer !important; }
+        .outline-none { outline: none !important; }
+        .whitespace-nowrap { white-space: nowrap !important; }
+        .text-right { text-align: right !important; }
+        .uppercase { text-transform: uppercase !important; }
+        .leading-tight { line-height: 1.25 !important; }
+        .text-xs { font-size: 0.75rem !important; }
+        .text-sm { font-size: 0.875rem !important; }
+        .text-[10px] { font-size: 10px !important; }
+        .text-[11px] { font-size: 11px !important; }
+        .font-semibold { font-weight: 600 !important; }
+        .font-medium { font-weight: 500 !important; }
+        .font-bold { font-weight: 700 !important; }
+        .text-nadi-ink { color: #05060a !important; }
+        .text-nadi-bone { color: #f4f0e6 !important; }
+        .text-nadi-acid { color: #b8ff3c !important; }
+        .text-nadi-moss { color: #6fae3a !important; }
+        .text-nadi-fog { color: #8b93a7 !important; }
+        .text-nadi-spark { color: #ff3d81 !important; }
+        .text-nadi-sky { color: #38e8ff !important; }
+        .text-nadi-amber { color: #f4b53f !important; }
+        .bg-nadi-ink { background-color: #05060a !important; }
+        .bg-nadi-panel { background-color: #10131c !important; }
+        .bg-nadi-acid { background-color: #b8ff3c !important; }
+        .bg-white { background-color: #ffffff !important; }
+        .bg-slate-900\\/5 { background-color: rgba(15, 23, 42, 0.05) !important; }
+        .bg-black\\/25 { background-color: rgba(0, 0, 0, 0.25) !important; }
+        .border-slate-900\\/10 { border-color: rgba(15, 23, 42, 0.1) !important; }
+        .border-white\\/10 { border-color: rgba(255, 255, 255, 0.1) !important; }
+        .dark .text-slate-900 { color: #f3f4f6 !important; }
+        .dark .text-slate-600 { color: #9ca3af !important; }
+        .dark .text-slate-500 { color: #6b7280 !important; }
+        .dark .bg-slate-900\\/5 { background-color: rgba(15, 23, 42, 0.6) !important; }
+        .dark .bg-black\\/25 { background-color: rgba(255, 255, 255, 0.05) !important; }
+        .animate-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite !important; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between px-4 py-6 sm:px-6 lg:px-8" id="body">
@@ -393,7 +478,7 @@
             <a href="$(link-login)" class="focus:outline-none">
                 <div class="inline-flex items-center gap-4">
                     <div class="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl p-1 nb-logo-container">
-                        <img src="../images/Nadi bayang.png" alt="Nadi Bayang" class="h-14 w-14 object-contain shrink-0 nb-logo-img">
+                        <img src="images/Nadi bayang.png" alt="Nadi Bayang" class="h-14 w-14 object-contain shrink-0 nb-logo-img">
                     </div>
                     <div class="leading-tight">
                         <div class="font-display text-xl sm:text-2xl uppercase tracking-[0.08em] text-slate-900 dark:text-nadi-bone">
@@ -411,11 +496,11 @@
                         <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
                     </svg>
                 </button>
-                <a href="#" class="nb-btn nb-btn--ghost nb-btn--sm">
+                <a href="$(link-login)" class="nb-btn nb-btn--ghost nb-btn--sm">
                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M19 12H5m7-7-7 7 7 7"/>
                     </svg>
-                    <span>Dashboard</span>
+                    <span>Kembali ke Login</span>
                 </a>
                 <span class="nb-badge nb-badge--acid">
                     <span class="nb-dot bg-nadi-moss dark:bg-nadi-acid animate-pulse"></span>
@@ -511,7 +596,7 @@
         <footer class="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-nadi-fog">
             <span>Jalur Akses Pengguna Hotspot · Terpisah dari Panel Administrator</span>
             <div class="flex items-center gap-3">
-                <a href="#" class="text-nadi-moss hover:text-nadi-ink dark:text-nadi-acid dark:hover:text-nadi-bone underline underline-offset-4">Beranda</a>
+                <a href="$(link-login)" class="text-nadi-moss hover:text-nadi-ink dark:text-nadi-acid dark:hover:text-nadi-bone underline underline-offset-4">Kembali ke Login</a>
                 <a href="$(link-logout)" class="text-nadi-moss hover:text-nadi-ink dark:text-nadi-acid dark:hover:text-nadi-bone underline underline-offset-4">Keluar</a>
             </div>
         </footer>
