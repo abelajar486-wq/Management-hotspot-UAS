@@ -60,19 +60,10 @@
                 </div>
             @endif
 
-            <button type="submit" class="nb-btn nb-btn--primary w-full justify-center">
-                <span wire:loading.remove wire:target="authenticate">Hubungkan ke Hotspot</span>
-                <span wire:loading wire:target="authenticate">Memverifikasi...</span>
-            </button>
-
-            <div class="pt-1 text-center">
-                <a href="{{ route('dashboard') }}" class="nb-btn nb-btn--ghost nb-btn--sm w-full justify-center">
-                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M19 12H5m7-7-7 7 7 7"/>
-                    </svg>
-                    <span>Kembali ke Dashboard</span>
-                </a>
-            </div>
+                    <button type="submit" class="nb-btn nb-btn--primary w-full justify-center">
+                        <span wire:loading.remove wire:target="authenticate">Hubungkan ke Hotspot</span>
+                        <span wire:loading wire:target="authenticate">Memverifikasi...</span>
+                    </button>
         </form>
     </div>
 

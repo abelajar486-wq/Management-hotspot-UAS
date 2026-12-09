@@ -3,7 +3,7 @@
     <x-slot name="header">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div class="flex items-center gap-3">
-                <img src="{{ asset('images/Nadi bayang.png') }}" alt="Nadi Bayang" class="h-12 w-12 sm:h-14 sm:w-14 object-contain">
+                <img src="{{ asset('images/Nadi bayang.png') }}" alt="Nadi Bayang" class="h-16 w-16 sm:h-20 sm:w-20 object-contain shrink-0">
                 <div>
                     <div class="nb-kicker">Pengaturan Akun Staf</div>
                     <h1 class="nb-heading mt-1">Profil &amp; Keamanan</h1>

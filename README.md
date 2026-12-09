@@ -298,6 +298,12 @@ Bagian ini berisi kode HTML statis mandiri yang diekstrak dari view Blade/Livewi
    - **Status HTML**: `status.html`
 5. Variabel MikroTik yang digunakan (tandai dengan `$(...)`) akan otomatis diisi oleh router saat halaman dimuat.
 
+Berkas HTML statis lengkap telah dibuat di `public/halaman-login/`:
+- `public/halaman-login/login.html`
+- `public/halaman-login/status.html`
+
+Salin keduanya ke folder `hotspot/` di MikroTik (via WinBox → Files). Kedua file sudah mendukung Mode Gelap / Mode Siang dengan toggle tema yang tersimpan di `localStorage`.
+
 ### 9.3 Aset Pendukung yang Wajib Disalin
 
 | Berkas | Sumber | Keterangan |
@@ -580,22 +586,28 @@ Bagian ini berisi kode HTML statis mandiri yang diekstrak dari view Blade/Livewi
         }
         .nb-logo-container {
             display: inline-flex;
-            height: 3rem;
-            width: 3rem;
+            height: 6rem;
+            width: 6rem;
             align-items: center;
             justify-content: center;
             overflow: hidden;
             border-radius: 0.75rem;
-            border: 1px solid;
             padding: 0.25rem;
             background-color: rgba(244, 240, 230, 0.8);
-            border-color: rgba(148, 163, 184, 0.09);
+            border: none;
         }
         .dark .nb-logo-container {
             background-color: rgba(255, 255, 255, 0.05);
-            border-color: rgba(255, 255, 255, 0.1);
+            border: none;
         }
         .nb-logo-img {
+            height: 5rem;
+            width: 5rem;
+            object-fit: contain;
+        }
+        .dark .nb-logo-img {
+            filter: drop-shadow(0 0 14px rgba(184, 255, 60, 0.6));
+        }
             height: 2.25rem;
             width: 2.25rem;
             object-fit: contain;
@@ -621,9 +633,8 @@ Bagian ini berisi kode HTML statis mandiri yang diekstrak dari view Blade/Livewi
         <header class="mx-auto flex w-full max-w-3xl items-center justify-between gap-3">
             <a href="#" class="focus:outline-none">
                 <div class="inline-flex items-center gap-3">
-                    <div class="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border p-1 nb-logo-container">
-                        <img src="Nadi bayang.png" alt="Nadi Bayang" class="h-9 w-9 object-contain nb-logo-img">
-                        <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-nadi-ink bg-nadi-acid dark:border-nadi-acid dark:bg-nadi-acid"></span>
+                    <div class="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl p-1 nb-logo-container">
+                        <img src="Nadi bayang.png" alt="Nadi Bayang" class="h-16 w-16 object-contain shrink-0 nb-logo-img">
                     </div>
                     <div class="leading-tight">
                         <div class="font-display text-xl uppercase tracking-[0.08em] text-slate-900 dark:text-nadi-bone">
@@ -703,15 +714,6 @@ Bagian ini berisi kode HTML statis mandiri yang diekstrak dari view Blade/Livewi
                     <button type="submit" class="nb-btn nb-btn--primary w-full">
                         Hubungkan ke Hotspot
                     </button>
-
-                    <div class="pt-1 text-center">
-                        <a href="$(link-login)" class="nb-btn nb-btn--ghost nb-btn--sm w-full">
-                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M19 12H5m7-7-7 7 7 7"/>
-                            </svg>
-                            <span>Kembali ke Dashboard</span>
-                        </a>
-                    </div>
                 </form>
             </div>
         </main>
@@ -1015,22 +1017,28 @@ Bagian ini berisi kode HTML statis mandiri yang diekstrak dari view Blade/Livewi
         }
         .nb-logo-container {
             display: inline-flex;
-            height: 3rem;
-            width: 3rem;
+            height: 6rem;
+            width: 6rem;
             align-items: center;
             justify-content: center;
             overflow: hidden;
             border-radius: 0.75rem;
-            border: 1px solid;
             padding: 0.25rem;
             background-color: rgba(244, 240, 230, 0.8);
-            border-color: rgba(148, 163, 184, 0.09);
+            border: none;
         }
         .dark .nb-logo-container {
             background-color: rgba(255, 255, 255, 0.05);
-            border-color: rgba(255, 255, 255, 0.1);
+            border: none;
         }
         .nb-logo-img {
+            height: 5rem;
+            width: 5rem;
+            object-fit: contain;
+        }
+        .dark .nb-logo-img {
+            filter: drop-shadow(0 0 14px rgba(184, 255, 60, 0.6));
+        }
             height: 2.25rem;
             width: 2.25rem;
             object-fit: contain;
@@ -1054,9 +1062,8 @@ Bagian ini berisi kode HTML statis mandiri yang diekstrak dari view Blade/Livewi
         <header class="mx-auto flex w-full max-w-3xl items-center justify-between gap-3">
             <a href="$(link-login)" class="focus:outline-none">
                 <div class="inline-flex items-center gap-3">
-                    <div class="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border p-1 nb-logo-container">
-                        <img src="Nadi bayang.png" alt="Nadi Bayang" class="h-9 w-9 object-contain nb-logo-img">
-                        <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-nadi-ink bg-nadi-acid dark:border-nadi-acid dark:bg-nadi-acid"></span>
+                    <div class="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl p-1 nb-logo-container">
+                        <img src="Nadi bayang.png" alt="Nadi Bayang" class="h-16 w-16 object-contain shrink-0 nb-logo-img">
                     </div>
                     <div class="leading-tight">
                         <div class="font-display text-xl uppercase tracking-[0.08em] text-slate-900 dark:text-nadi-bone">

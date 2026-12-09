@@ -232,21 +232,21 @@
        ========================================================================== */
 
     .nb-logo-container {
-        @apply rounded-xl border p-1 transition-colors duration-300 ease-in-out;
-        @apply bg-nadi-bone/80 border-slate-900/10;
+        @apply rounded-xl p-1 transition-colors duration-300 ease-in-out;
+        @apply bg-nadi-bone/80 border-0;
     }
 
     .dark .nb-logo-container {
-        @apply bg-white/5 border-white/10;
+        @apply bg-white/5 border-0;
     }
 
     .nb-logo-img {
-        @apply object-contain;
+        @apply object-contain shrink-0;
         transition: filter 0.3s ease;
     }
 
     .dark .nb-logo-img {
-        filter: drop-shadow(0 0 10px rgba(184, 255, 60, 0.5));
+        filter: drop-shadow(0 0 14px rgba(184, 255, 60, 0.6));
     }
 
     @media (prefers-reduced-motion: reduce) {
