@@ -4,6 +4,7 @@ use App\Http\Controllers\ProfileController;
 use App\Livewire\Admin\AccessControl;
 use App\Livewire\Admin\ActiveSessions;
 use App\Livewire\Admin\HotspotAccounts;
+use App\Livewire\Admin\UserManagement;
 use App\Livewire\Portal\CaptiveLogin;
 use App\Livewire\Portal\HotspotStatus;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +34,8 @@ Route::middleware(['auth', 'verified', 'role:administrator|operator|auditor'])->
 
 Route::middleware(['auth', 'verified', 'permission:hotspot.access.manage'])->group(function () {
     Route::get('/admin/access', AccessControl::class)->name('admin.access');
+
+    Route::get('/admin/users', UserManagement::class)->name('admin.users');
 });
 
 Route::middleware('auth')->group(function () {
